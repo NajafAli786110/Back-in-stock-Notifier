@@ -1,0 +1,16 @@
+{
+    "name": "engine-wp/back-in-stock-notifier",
+    "autoload": {
+        "psr-4": {
+            "EngineWP\\BackInStockNotifier\\": "src/"
+        }
+    },
+    "authors": [
+        {
+            "name": "enginewp"
+        }
+    ],
+    "require": {
+        
+    }
+}
