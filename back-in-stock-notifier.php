@@ -11,28 +11,47 @@
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
-	exit;
+    exit;
 }
 
 if ( ! function_exists( 'is_plugin_active' ) ) {
-	require_once ABSPATH . 'wp-admin/includes/plugin.php';
+    require_once ABSPATH . 'wp-admin/includes/plugin.php';
 }
 
 if ( ! is_plugin_active( 'woocommerce/woocommerce.php' ) ) {
-	add_action(
-		'admin_notices',
-		function () {
-			wp_admin_notice(
-				'<strong>Back In Stock Notifier</strong> needs WooCommerce. Please install and activate WooCommerce.',
-				array(
-					'type'        => 'warning',
-					'dismissible' => true,
-				)
-			);
-		}
-	);
+    add_action(
+        'admin_notices',
+        function () {
+            wp_admin_notice(
+                '<strong>Back In Stock Notifier</strong> needs WooCommerce. Please install and activate WooCommerce.',
+                array(
+                    'type' => 'warning',
+                    'dismissible' => true,
+                )
+            );
+        }
+    );
 
-	return;
+    return;
 }
 
 require_once __DIR__ . '/vendor/autoload.php';
+
+define( 'BISN_MAIN_FILE', __FILE__ );
+define( 'BISN_DB_VERSION', '0.1.0' );
+
+use EngineWP\BackInStockNotifier\Database\SubscriptionsTable;
+
+$subscription_table = new SubscriptionsTable();
+
+register_activation_hook( __FILE__, array( $subscription_table, 'register_table' ) );
+
+add_action(
+	'plugins_loaded',
+	function () use ( $subscription_table ) {
+		if ( get_option( 'bisn_db_version' ) !== BISN_DB_VERSION ) {
+			$subscription_table->register_table();
+			update_option( 'bisn_db_version', BISN_DB_VERSION );
+		}
+	}
+);
