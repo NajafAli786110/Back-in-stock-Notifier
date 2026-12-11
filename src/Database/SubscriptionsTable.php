@@ -30,11 +30,44 @@ class SubscriptionsTable {
         ) {$charset_collate}";
 
         require_once ABSPATH . 'wp-admin/includes/upgrade.php';
-        dbDelta($query);
+        dbDelta( $query );
     }
 
     public function table_name() {
         global $wpdb;
         return $wpdb->prefix . 'bisn_subscriptions';
+    }
+
+    /**
+     * Saves a subscription, or puts an existing one back to waiting.
+     *
+     * One query: the UNIQUE (product_id, email) key decides between insert
+     * and update, so there is no separate duplicate check and no race.
+     *
+     * @param int      $product_id Product or variation ID.
+     * @param string   $email      Subscriber email.
+     * @param int|null $user_id    Logged-in user ID, null for guests.
+     * @return int|false 1 = new row, 2 = existing row updated, 0 = nothing changed, false = DB error.
+     */
+    public function subscribe( int $product_id, string $email, ?int $user_id ) {
+        global $wpdb;
+
+        $token = wp_generate_password( 32, false );
+
+        // prepare() has no NULL placeholder (%d turns null into 0), so a guest gets a literal NULL.
+        $user_sql = null === $user_id ? 'NULL' : $wpdb->prepare( '%d', $user_id );
+
+        return $wpdb->query(
+            $wpdb->prepare(
+                "INSERT INTO %i ( product_id, email, user_id, token, created_at )
+                VALUES ( %d, %s, {$user_sql}, %s, %s )
+                ON DUPLICATE KEY UPDATE status = 'waiting', notified_at = NULL",
+                $this->table_name(),
+                $product_id,
+                $email,
+                $token,
+                current_time( 'mysql' )
+            )
+        );
     }
 }

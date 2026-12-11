@@ -1,0 +1,94 @@
+<?php
+/**
+ * Controller for subscribers route.
+ * 
+ * @package EngineWP\BackInStockNotifier
+ */
+
+namespace EngineWP\BackInStockNotifier\Rest;
+
+use EngineWP\BackInStockNotifier\Database\SubscriptionsTable;
+
+class SubscribeController {
+    public function subscribe( $request ) {
+        $id = $request->get_param( 'product_id' );
+        $email = $request->get_param( 'email' );
+
+        // Check product exist.
+        $is_product_exist = $this->check_product_exist( $id );
+        if ( ! $is_product_exist ) {
+            return new \WP_Error(
+                'invalid_product',
+                'Product does not exist.',
+                array(
+                    'status' => 404
+                )
+            );
+        }
+
+        // A variable product has no stock of its own; each variation does.
+        // Checked before stock: the parent counts as in stock if any variation is.
+        if ( wc_get_product( $id )->is_type( 'variable' ) ) {
+            return new \WP_Error(
+                'choose_variation',
+                'Please choose a product option (for example size or color) first.',
+                array(
+                    'status' => 400
+                )
+            );
+        }
+
+        // Check product stock, if available reject!.
+        if ( $this->check_product_stock( $id ) ) {
+            return new \WP_Error(
+                'stock_available',
+                'Product have stock already.',
+                array(
+                    'status' => 400
+                )
+            );
+        }
+
+        $subscription_table = new SubscriptionsTable();
+
+        $user_id = is_user_logged_in() ? get_current_user_id() : null;
+        $result  = $subscription_table->subscribe( $id, $email, $user_id );
+
+        if ( false === $result ) {
+            return new \WP_Error(
+                'insert_failed',
+                'Internal issue! try again.',
+                array(
+                    'status' => 500,
+                ) );
+        }
+
+        return new \WP_REST_Response( array(
+            "code" => "subscribed",
+            "message" => "You've subscribed, Thank you so much, we'll email you first when product will restock!"
+        ), 200 );
+    }
+
+    public function check_product_exist( int $id ) {
+        if ( ! function_exists( 'wc_get_product' ) ) {
+            return;
+        }
+
+        $product = wc_get_product( $id );
+        if ( ! $product || 'publish' !== $product->get_status() ) {
+            return false;
+        }
+
+        return true;
+    }
+
+    public function check_product_stock( int $id ) {
+        if ( ! function_exists( 'wc_get_product' ) ) {
+            return;
+        }
+
+        $product = wc_get_product( $id );
+
+        return $product->is_in_stock();
+    }
+}

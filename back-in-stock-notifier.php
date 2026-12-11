@@ -41,17 +41,23 @@ define( 'BISN_MAIN_FILE', __FILE__ );
 define( 'BISN_DB_VERSION', '0.1.0' );
 
 use EngineWP\BackInStockNotifier\Database\SubscriptionsTable;
+use EngineWP\BackInStockNotifier\Rest\RegisterRoutes;
 
 $subscription_table = new SubscriptionsTable();
 
 register_activation_hook( __FILE__, array( $subscription_table, 'register_table' ) );
 
 add_action(
-	'plugins_loaded',
-	function () use ( $subscription_table ) {
-		if ( get_option( 'bisn_db_version' ) !== BISN_DB_VERSION ) {
-			$subscription_table->register_table();
-			update_option( 'bisn_db_version', BISN_DB_VERSION );
-		}
-	}
+    'plugins_loaded',
+    function () use ($subscription_table) {
+        if ( get_option( 'bisn_db_version' ) !== BISN_DB_VERSION ) {
+            $subscription_table->register_table();
+            update_option( 'bisn_db_version', BISN_DB_VERSION );
+        }
+    }
 );
+
+
+// Rest FUNCTIONS
+$register_route = new RegisterRoutes();
+add_action( 'rest_api_init', array( $register_route, 'register_custom_routes' ) );
