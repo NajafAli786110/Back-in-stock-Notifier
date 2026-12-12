@@ -14,10 +14,12 @@ if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
 
+// Checking is_plugin_active function present or not.
 if ( ! function_exists( 'is_plugin_active' ) ) {
     require_once ABSPATH . 'wp-admin/includes/plugin.php';
 }
 
+// If Woocommerce is not Installed!.
 if ( ! is_plugin_active( 'woocommerce/woocommerce.php' ) ) {
     add_action(
         'admin_notices',
@@ -42,6 +44,7 @@ define( 'BISN_DB_VERSION', '0.1.0' );
 
 use EngineWP\BackInStockNotifier\Database\SubscriptionsTable;
 use EngineWP\BackInStockNotifier\Rest\RegisterRoutes;
+use EngineWP\BackInStockNotifier\Woo\StockWatcher;
 
 $subscription_table = new SubscriptionsTable();
 
@@ -61,3 +64,8 @@ add_action(
 // Rest FUNCTIONS
 $register_route = new RegisterRoutes();
 add_action( 'rest_api_init', array( $register_route, 'register_custom_routes' ) );
+
+// Check product stock status changes.
+$stock_watcher = new StockWatcher();
+add_action( 'woocommerce_product_set_stock_status', array( $stock_watcher, 'check_stock' ), 10, 3 );
+add_action( 'woocommerce_variation_set_stock_status', array( $stock_watcher, 'check_stock' ), 10, 3 );

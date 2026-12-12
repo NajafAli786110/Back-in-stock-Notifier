@@ -70,4 +70,12 @@ class SubscriptionsTable {
             )
         );
     }
+
+    public function check_the_product_has_any_subcriber( int $product_id ) {
+        global $wpdb;
+
+        $count = $wpdb->get_var($wpdb->prepare("SELECT count(*) from %i WHERE product_id = %d AND status = 'waiting' ", $this->table_name(), $product_id));
+
+        return (int) $count > 0;
+    }
 }
