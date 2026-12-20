@@ -22,8 +22,8 @@ class StockWatcher {
         }
 
         // Check subscriber exist for this product or variaition or not?.
-        $subcriber_table = new SubscriptionsTable();
-        if( ! $subcriber_table->check_the_product_has_any_subcriber( $id ) ) {
+        $subscriber_table = new SubscriptionsTable();
+        if( ! $subscriber_table->check_the_product_has_any_subscriber( $id ) ) {
             return;
         }
 
