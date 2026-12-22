@@ -21,6 +21,7 @@ class SubscriptionsTable {
         user_id bigint(20),
         status varchar(20) NOT NULL DEFAULT 'waiting',
         token varchar(32) NOT NULL,
+        retry int NOT NULL DEFAULT 0,
         created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
         notified_at datetime,
         PRIMARY KEY  (id),
@@ -77,5 +78,74 @@ class SubscriptionsTable {
         $result = $wpdb->get_var( $wpdb->prepare( "SELECT 1 FROM %i WHERE product_id = %d AND status = 'waiting' LIMIT 1", $this->table_name(), $product_id ) );
 
         return null !== $result;
+    }
+
+    public function get_all_specific_product_subscribers( int $product_id, $limit = 50 ) {
+        global $wpdb;
+
+        return $wpdb->get_results( $wpdb->prepare(
+            "SELECT email, token, retry FROM %i WHERE product_id = %d AND status = 'waiting' LIMIT %d",
+            $this->table_name(),
+            $product_id,
+            $limit,
+        ), ARRAY_A );
+    }
+
+    public function handle_email_success( int $product_id, string $email ) {
+        global $wpdb;
+
+        return $wpdb->query(
+            $wpdb->prepare(
+                "UPDATE %i
+                SET status = 'sent',
+                    notified_at = %s
+                WHERE product_id = %d
+                AND email = %s
+                ",
+                $this->table_name(),
+                current_time( 'mysql' ),
+                $product_id,
+                $email
+            )
+        );
+    }
+
+    public function handle_email_failure( int $product_id, string $email, int $retry ) {
+        if( 2 <= $retry ) {
+            $this->delete_subscriber( $product_id, $email );
+            return;
+        }
+
+        global $wpdb;
+
+        return $wpdb->query(
+            $wpdb->prepare(
+                "UPDATE %i
+                SET status = 'fail',
+                    retry = %d,
+                    notified_at = %s
+                WHERE product_id = %d
+                AND email = %s
+                ",
+                $this->table_name(),
+                $retry + 1,
+                current_time( 'mysql' ),
+                $product_id,
+                $email
+            )
+        );
+    }
+
+    public function delete_subscriber( int $product_id, string $email ) {
+        global $wpdb;
+
+        return $wpdb->query(
+            $wpdb->prepare(
+                "DELETE FROM %i WHERE product_id = %d AND email = %s",
+                $this->table_name(),
+                $product_id,
+                $email
+            )
+        );
     }
 }

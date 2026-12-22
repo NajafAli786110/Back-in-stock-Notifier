@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Back In Stock Notifier
  * Description:       Lets customers subscribe to out-of-stock products and emails them when the stock is back.
- * Version:           0.1.0
+ * Version:           0.1.1
  * Author:            EngineWP
  * Requires Plugins:  woocommerce
  * Text Domain:       back-in-stock-notifier
@@ -40,11 +40,12 @@ if ( ! is_plugin_active( 'woocommerce/woocommerce.php' ) ) {
 require_once __DIR__ . '/vendor/autoload.php';
 
 define( 'BISN_MAIN_FILE', __FILE__ );
-define( 'BISN_DB_VERSION', '0.1.0' );
+define( 'BISN_DB_VERSION', '0.1.1' );
 
 use EngineWP\BackInStockNotifier\Database\SubscriptionsTable;
 use EngineWP\BackInStockNotifier\Rest\RegisterRoutes;
 use EngineWP\BackInStockNotifier\Woo\StockWatcher;
+use EngineWP\BackInStockNotifier\Background\NotifyWorker;
 
 $subscription_table = new SubscriptionsTable();
 
@@ -69,3 +70,7 @@ add_action( 'rest_api_init', array( $register_route, 'register_custom_routes' ) 
 $stock_watcher = new StockWatcher();
 add_action( 'woocommerce_product_set_stock_status', array( $stock_watcher, 'check_stock' ), 10, 3 );
 add_action( 'woocommerce_variation_set_stock_status', array( $stock_watcher, 'check_stock' ), 10, 3 );
+
+// Run Background Job.
+$notify_worker = new NotifyWorker();
+add_action('bisn_product_restock', array( $notify_worker, 'notify' ));
