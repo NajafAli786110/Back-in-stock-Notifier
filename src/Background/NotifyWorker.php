@@ -13,9 +13,9 @@ use EngineWP\BackInStockNotifier\Email\BackInStockEmail;
 class NotifyWorker {
 
     public function notify( int $product_id, $batch_size = 50 ) {
-        $subcriber_table = new SubscriptionsTable();
+        $subscriber_table = new SubscriptionsTable();
 
-        $subscribers = $subcriber_table->get_all_specific_product_subscribers( $product_id, $batch_size );
+        $subscribers = $subscriber_table->get_all_specific_product_subscribers( $product_id, $batch_size );
         if ( 0 >= count( $subscribers ) ) {
             return;
         }
@@ -26,6 +26,7 @@ class NotifyWorker {
             return;
         }
 
+        $has_failures = false;
         foreach ( $subscribers as $subs ) {
 
             // Send email to subscribers.
@@ -38,16 +39,18 @@ class NotifyWorker {
 
             $send = $back_in_stock_email->send_email( $sub_info, $product );
             if ( ! $send ) {
-                $subcriber_table->handle_email_failure( $product_id, $subs['email'], $subs['retry'] );
+                $subscriber_table->handle_email_failure( $product_id, $subs['email'], $subs['retry'] );
+                $has_failures = true;
                 continue;
             }
 
-            $subcriber_table->handle_email_success( $product_id, $subs['email'] );
+            $subscriber_table->handle_email_success( $product_id, $subs['email'] );
         }
 
-        if ( count( $subscribers ) === $batch_size ) {
+        $delay = $has_failures ? 300 : 10;
+        if ( $subscriber_table->check_the_product_has_any_subscriber( $product_id ) ) {
             $args = [ 'product_id' => $product_id ];
-            as_schedule_single_action( time() + 10, 'bisn_product_restock', $args );
+            as_schedule_single_action( time() + $delay, 'bisn_product_restock', $args );
         }
     }
 }

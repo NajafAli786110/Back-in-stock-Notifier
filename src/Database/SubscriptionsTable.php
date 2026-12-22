@@ -62,7 +62,7 @@ class SubscriptionsTable {
             $wpdb->prepare(
                 "INSERT INTO %i ( product_id, email, user_id, token, created_at )
                 VALUES ( %d, %s, {$user_sql}, %s, %s )
-                ON DUPLICATE KEY UPDATE status = 'waiting', notified_at = NULL",
+                ON DUPLICATE KEY UPDATE status = 'waiting', notified_at = NULL, retry = 0",
                 $this->table_name(),
                 $product_id,
                 $email,
@@ -84,7 +84,7 @@ class SubscriptionsTable {
         global $wpdb;
 
         return $wpdb->get_results( $wpdb->prepare(
-            "SELECT email, token, retry FROM %i WHERE product_id = %d AND status = 'waiting' LIMIT %d",
+            "SELECT email, token, retry FROM %i WHERE product_id = %d AND status = 'waiting' ORDER BY retry ASC LIMIT %d",
             $this->table_name(),
             $product_id,
             $limit,
@@ -111,25 +111,32 @@ class SubscriptionsTable {
     }
 
     public function handle_email_failure( int $product_id, string $email, int $retry ) {
-        if( 2 <= $retry ) {
-            $this->delete_subscriber( $product_id, $email );
-            return;
-        }
-
         global $wpdb;
 
-        return $wpdb->query(
+        if ( 2 <= $retry ) {
+            $wpdb->query(
+                $wpdb->prepare(
+                    "UPDATE %i
+                SET status = 'fail'
+                WHERE product_id = %d
+                AND email = %s
+                ",
+                    $this->table_name(),
+                    $product_id,
+                    $email
+                )
+            );
+        }
+
+        $wpdb->query(
             $wpdb->prepare(
                 "UPDATE %i
-                SET status = 'fail',
-                    retry = %d,
-                    notified_at = %s
+                SET retry = %d
                 WHERE product_id = %d
                 AND email = %s
                 ",
                 $this->table_name(),
                 $retry + 1,
-                current_time( 'mysql' ),
                 $product_id,
                 $email
             )
