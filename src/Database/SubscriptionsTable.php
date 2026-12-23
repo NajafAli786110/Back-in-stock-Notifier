@@ -155,4 +155,35 @@ class SubscriptionsTable {
             )
         );
     }
+
+    public function get_all_data_from_token( string $token ) {
+        if( '' === $token || 32 !== strlen( $token ) ) {
+            return;
+        }
+
+        global $wpdb;
+        return $wpdb->get_row(
+            $wpdb->prepare(
+                "SELECT product_id, email FROM %i 
+                WHERE token = %s",
+                $this->table_name(),
+                $token
+            ), ARRAY_A
+        );
+    }
+
+    public function unsubscribe( string $token ) {
+        global $wpdb;
+
+        return $wpdb->query(
+            $wpdb->prepare(
+                "UPDATE %i
+                SET status = 'unsubscribed'
+                WHERE token = %s
+                ",
+                $this->table_name(),
+                $token
+            )
+        );
+    }
 }

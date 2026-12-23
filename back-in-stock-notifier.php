@@ -46,6 +46,7 @@ use EngineWP\BackInStockNotifier\Database\SubscriptionsTable;
 use EngineWP\BackInStockNotifier\Rest\RegisterRoutes;
 use EngineWP\BackInStockNotifier\Woo\StockWatcher;
 use EngineWP\BackInStockNotifier\Background\NotifyWorker;
+use EngineWP\BackInStockNotifier\Frontend\Unsubscribe;
 
 $subscription_table = new SubscriptionsTable();
 
@@ -74,3 +75,7 @@ add_action( 'woocommerce_variation_set_stock_status', array( $stock_watcher, 'ch
 // Run Background Job.
 $notify_worker = new NotifyWorker();
 add_action('bisn_product_restock', array( $notify_worker, 'notify' ));
+
+// Showing Unsubscribe page.
+$unsubscribe = new Unsubscribe();
+add_action("template_redirect", array( $unsubscribe, 'unsubscribed' ));
