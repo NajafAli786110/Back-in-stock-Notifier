@@ -9,7 +9,7 @@ document.addEventListener('click', async (event) => {
     const notice = customFormWrapper.querySelector(".bisn-notice-message");
     const input = customFormWrapper.querySelector('input');
     const email = input.value.trim();
-    
+
     if (false === input.checkValidity()) {
         notice.textContent = "Please enter a valid email address";
         submitBtn.removeAttribute('disabled');
@@ -34,12 +34,24 @@ document.addEventListener('click', async (event) => {
     return;
 });
 
+// The input sits inside WooCommerce's cart form, so Enter would press "Add to cart" instead of our button.
+document.addEventListener('keydown', (event) => {
+    if (event.key !== 'Enter') return;
+
+    const input = event.target.closest('.bisn_custom-notify-wrapper input');
+    if (!input) return;
+
+    event.preventDefault();
+    input.closest('.bisn_custom-notify-wrapper').querySelector('.notify-submit-btn').click();
+});
+
 const fetchData = async (email, id) => {
     try {
         const response = await fetch(bisnData.restUrl, {
             method: 'POST',
             headers: {
-                'Content-Type': 'application/json'
+                'Content-Type': 'application/json',
+                ...(bisnData.nonce && { 'X-WP-Nonce': bisnData.nonce })
             },
             body: JSON.stringify({
                 product_id: Number(id),

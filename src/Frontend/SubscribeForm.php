@@ -19,6 +19,7 @@ class SubscribeForm {
 
         wp_localize_script( 'bisn-subscribe-form', 'bisnData', array(
             'restUrl' => rest_url( 'bisn/v1/subscribe' ),
+            'nonce'   => is_user_logged_in() ? wp_create_nonce( 'wp_rest' ) : '',
         ) );
     }
 
@@ -44,7 +45,14 @@ class SubscribeForm {
         <div class="bisn_custom-notify-wrapper" data-product-id="<?php echo esc_attr( $product_id ); ?>">
             <p class="stock out-of-stock">Out of stock, Join waitlist!</p>
             <div class="notify-form" style="display: flex; gap: 4px;">
-                <input type="email" placeholder="Enter your email" name="email" required />
+                <?php 
+                $current_user_email = '';
+                if( is_user_logged_in() ) {
+                    $user = wp_get_current_user();
+                    $current_user_email = $user->user_email;
+                }
+                ?>
+                <input type="email" placeholder="Enter your email" name="email" value="<?php echo esc_attr( $current_user_email ) ?>" required />
                 <button type="button" class="button notify-submit-btn">Notify Me</button>
             </div>
             <p class="notice bisn-notice-message"></p>
