@@ -47,6 +47,7 @@ use EngineWP\BackInStockNotifier\Rest\RegisterRoutes;
 use EngineWP\BackInStockNotifier\Woo\StockWatcher;
 use EngineWP\BackInStockNotifier\Background\NotifyWorker;
 use EngineWP\BackInStockNotifier\Frontend\Unsubscribe;
+use EngineWP\BackInStockNotifier\Frontend\SubscribeForm;
 
 $subscription_table = new SubscriptionsTable();
 
@@ -67,6 +68,11 @@ add_action(
 $register_route = new RegisterRoutes();
 add_action( 'rest_api_init', array( $register_route, 'register_custom_routes' ) );
 
+// Show subscribe form on out of stock products.
+$subscribe_form = new SubscribeForm();
+add_filter( "woocommerce_get_stock_html", array( $subscribe_form, 'custom_out_of_stock_html' ), 10, 2 );
+add_filter( "woocommerce_available_variation", array( $subscribe_form, 'custom_variation_out_of_stock_html' ), 10, 3 );
+
 // Check product stock status changes.
 $stock_watcher = new StockWatcher();
 add_action( 'woocommerce_product_set_stock_status', array( $stock_watcher, 'check_stock' ), 10, 3 );
@@ -74,8 +80,8 @@ add_action( 'woocommerce_variation_set_stock_status', array( $stock_watcher, 'ch
 
 // Run Background Job.
 $notify_worker = new NotifyWorker();
-add_action('bisn_product_restock', array( $notify_worker, 'notify' ));
+add_action( 'bisn_product_restock', array( $notify_worker, 'notify' ) );
 
 // Showing Unsubscribe page.
 $unsubscribe = new Unsubscribe();
-add_action("template_redirect", array( $unsubscribe, 'unsubscribed' ));
+add_action( "template_redirect", array( $unsubscribe, 'unsubscribed' ) );

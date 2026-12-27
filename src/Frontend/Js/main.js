@@ -1,0 +1,66 @@
+document.addEventListener('click', async (event) => {
+    const submitBtn = event.target.closest('.notify-submit-btn');
+    if (!submitBtn) return;
+
+    submitBtn.setAttribute('disabled', true);
+    const customFormWrapper = submitBtn.closest('.bisn_custom-notify-wrapper');
+    if (!customFormWrapper) return;
+
+    const notice = customFormWrapper.querySelector(".bisn-notice-message");
+    const input = customFormWrapper.querySelector('input');
+    const email = input.value.trim();
+    
+    if (false === input.checkValidity()) {
+        notice.textContent = "Please enter a valid email address";
+        submitBtn.removeAttribute('disabled');
+        return;
+    }
+
+    const id = customFormWrapper.dataset.productId;
+
+
+    if (!email || !id || !Number.isInteger(Number(id)) || Number(id) < 1) {
+        notice.textContent = "Please fill up the details completely";
+        submitBtn.removeAttribute('disabled');
+        return;
+    }
+
+    const response = await fetchData(email, id);
+    if (response) {
+        notice.textContent = response['message'];
+        submitBtn.removeAttribute('disabled');
+    }
+
+    return;
+});
+
+const fetchData = async (email, id) => {
+    try {
+        const response = await fetch(bisnData.restUrl, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                product_id: Number(id),
+                email: email
+            })
+        });
+
+        const data = await response.json();
+
+        return {
+            status: response.ok ? 'success' : 'fail',
+            code: response.status,
+            message: data.message || 'Something went wrong.'
+        };
+
+    } catch (error) {
+        console.log(error);
+        return {
+            status: 'fail',
+            code: 0,
+            message: "Something went wrong. Please try again."
+        };
+    }
+};
