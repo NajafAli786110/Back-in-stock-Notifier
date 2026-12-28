@@ -13,6 +13,14 @@ class SubscribeController {
     public function subscribe( $request ) {
         $id = $request->get_param( 'product_id' );
         $email = $request->get_param( 'email' );
+        $bot_detect = $request->get_param( 'bot_detect' );
+
+        if ( ! empty( $bot_detect ) ) {
+            return new \WP_REST_Response( array(
+                "code" => "subscribed",
+                "message" => "You've subscribed, Thank you so much, we'll email you first when product will restock!"
+            ), 200 );
+        }
 
         // Check product exist.
         $is_product_exist = $this->check_product_exist( $id );
@@ -52,7 +60,7 @@ class SubscribeController {
         $subscription_table = new SubscriptionsTable();
 
         $user_id = is_user_logged_in() ? get_current_user_id() : null;
-        $result  = $subscription_table->subscribe( $id, $email, $user_id );
+        $result = $subscription_table->subscribe( $id, $email, $user_id );
 
         if ( false === $result ) {
             return new \WP_Error(

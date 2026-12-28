@@ -17,9 +17,16 @@ class SubscribeForm {
             true
         );
 
+        wp_enqueue_style( 'bisn-subscription-form',
+            plugin_dir_url( BISN_MAIN_FILE ) . 'src/Frontend/Css/main.css',
+            array(),
+            BISN_DB_VERSION,
+            null
+        );
+
         wp_localize_script( 'bisn-subscribe-form', 'bisnData', array(
             'restUrl' => rest_url( 'bisn/v1/subscribe' ),
-            'nonce'   => is_user_logged_in() ? wp_create_nonce( 'wp_rest' ) : '',
+            'nonce' => is_user_logged_in() ? wp_create_nonce( 'wp_rest' ) : '',
         ) );
     }
 
@@ -39,25 +46,28 @@ class SubscribeForm {
     }
 
     private function get_custom_notify_html( int $product_id ) {
-        $this->enqueue_scripts();
         ob_start();
         ?>
         <div class="bisn_custom-notify-wrapper" data-product-id="<?php echo esc_attr( $product_id ); ?>">
             <p class="stock out-of-stock">Out of stock, Join waitlist!</p>
             <div class="notify-form" style="display: flex; gap: 4px;">
-                <?php 
+                <?php
                 $current_user_email = '';
-                if( is_user_logged_in() ) {
+                if ( is_user_logged_in() ) {
                     $user = wp_get_current_user();
                     $current_user_email = $user->user_email;
                 }
                 ?>
-                <input type="email" placeholder="Enter your email" name="email" value="<?php echo esc_attr( $current_user_email ) ?>" required />
+                <input type="text" name="website_url" class="website_url" value="" aria-hidden="true" tabindex="-1"
+                    autocomplete="off">
+                <input type="email" placeholder="Enter your email" name="email" class="subscriber_email"
+                    value="<?php echo esc_attr( $current_user_email ) ?>" required />
                 <button type="button" class="button notify-submit-btn">Notify Me</button>
             </div>
             <p class="notice bisn-notice-message"></p>
         </div>
         <?php
+        $this->enqueue_scripts();
         return ob_get_clean();
     }
 }

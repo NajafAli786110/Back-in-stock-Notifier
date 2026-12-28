@@ -7,10 +7,11 @@ document.addEventListener('click', async (event) => {
     if (!customFormWrapper) return;
 
     const notice = customFormWrapper.querySelector(".bisn-notice-message");
-    const input = customFormWrapper.querySelector('input');
-    const email = input.value.trim();
+    const email = customFormWrapper.querySelector('.subscriber_email');
+    const botDetection =  customFormWrapper.querySelector(".website_url").value.trim();
+    const subs_email = email.value.trim();
 
-    if (false === input.checkValidity()) {
+    if (false === email.checkValidity()) {
         notice.textContent = "Please enter a valid email address";
         submitBtn.removeAttribute('disabled');
         return;
@@ -19,13 +20,13 @@ document.addEventListener('click', async (event) => {
     const id = customFormWrapper.dataset.productId;
 
 
-    if (!email || !id || !Number.isInteger(Number(id)) || Number(id) < 1) {
+    if (!subs_email || !id || !Number.isInteger(Number(id)) || Number(id) < 1) {
         notice.textContent = "Please fill up the details completely";
         submitBtn.removeAttribute('disabled');
         return;
     }
 
-    const response = await fetchData(email, id);
+    const response = await fetchData(subs_email, id, botDetection);
     if (response) {
         notice.textContent = response['message'];
         submitBtn.removeAttribute('disabled');
@@ -34,18 +35,19 @@ document.addEventListener('click', async (event) => {
     return;
 });
 
-// The input sits inside WooCommerce's cart form, so Enter would press "Add to cart" instead of our button.
-document.addEventListener('keydown', (event) => {
-    if (event.key !== 'Enter') return;
+document.addEventListener("keydown", function (event) {
+    if (event.key !== 'Enter') {
+        return;
+    }
 
     const input = event.target.closest('.bisn_custom-notify-wrapper input');
     if (!input) return;
 
     event.preventDefault();
     input.closest('.bisn_custom-notify-wrapper').querySelector('.notify-submit-btn').click();
-});
+})
 
-const fetchData = async (email, id) => {
+const fetchData = async (email, id, botDetect) => {
     try {
         const response = await fetch(bisnData.restUrl, {
             method: 'POST',
@@ -55,7 +57,8 @@ const fetchData = async (email, id) => {
             },
             body: JSON.stringify({
                 product_id: Number(id),
-                email: email
+                email: email,
+                bot_detect: botDetect
             })
         });
 
