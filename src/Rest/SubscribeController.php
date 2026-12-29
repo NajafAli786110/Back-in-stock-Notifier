@@ -22,6 +22,17 @@ class SubscribeController {
             ), 200 );
         }
 
+        $ip = $_SERVER['REMOTE_ADDR'] ?? 'unknown';
+        $key = 'bisn_rate_limit_' . md5( $ip );
+
+        $check_limit = $this->check_rate_limiting( $key );
+        if ( ! $check_limit ) {
+            return new \WP_REST_Response( array(
+                "code" => "rate_limit",
+                "message" => "Too many requests. Try again later."
+            ), 429 );
+        }
+
         // Check product exist.
         $is_product_exist = $this->check_product_exist( $id );
         if ( ! $is_product_exist ) {
@@ -98,5 +109,32 @@ class SubscribeController {
         $product = wc_get_product( $id );
 
         return $product->is_in_stock();
+    }
+
+    private function check_rate_limiting( string $key ): bool {
+        $window = 10 * MINUTE_IN_SECONDS;
+        $limit = get_transient( $key );
+
+        if ( false === $limit || ! is_array( $limit ) || ! isset( $limit['hits'], $limit['expires_at'] ) ) {
+            $data = [
+                'hits' => 1,
+                'expires_at' => time() + $window
+            ];
+
+            set_transient( $key, $data, $window );
+        } else {
+            // 10, not lower: people in one office or on one mobile network can share an IP.
+            if ( 10 <= $limit['hits'] ) {
+                return false;
+            }
+
+            $remaining = max( 1, $limit['expires_at'] - time() );
+            $limit['hits']++;
+
+            set_transient( $key, $limit, $remaining );
+            return true;
+        }
+
+        return true;
     }
 }

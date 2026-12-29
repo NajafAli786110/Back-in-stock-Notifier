@@ -35,6 +35,7 @@ document.addEventListener('click', async (event) => {
     return;
 });
 
+// The input sits inside WooCommerce's cart form, so Enter would press "Add to cart" instead of our button.
 document.addEventListener("keydown", function (event) {
     if (event.key !== 'Enter') {
         return;
