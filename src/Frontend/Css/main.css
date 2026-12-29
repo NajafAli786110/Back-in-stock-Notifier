@@ -5,3 +5,11 @@
     height: 1px;
     overflow: hidden;
 }
+
+.notice.bisn-notice-message.success{
+    color: green;
+}
+
+.notice.bisn-notice-message.error{
+    color: red;
+}

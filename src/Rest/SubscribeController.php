@@ -15,6 +15,7 @@ class SubscribeController {
         $email = $request->get_param( 'email' );
         $bot_detect = $request->get_param( 'bot_detect' );
 
+        // Honeypot, bot fill our fake input and catch...
         if ( ! empty( $bot_detect ) ) {
             return new \WP_REST_Response( array(
                 "code" => "subscribed",
@@ -22,6 +23,7 @@ class SubscribeController {
             ), 200 );
         }
 
+        // Rate limiting, Allow at most 10 requests per IP every 10 minutes..
         $ip = $_SERVER['REMOTE_ADDR'] ?? 'unknown';
         $key = 'bisn_rate_limit_' . md5( $ip );
 

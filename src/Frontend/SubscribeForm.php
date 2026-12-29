@@ -64,7 +64,7 @@ class SubscribeForm {
                     value="<?php echo esc_attr( $current_user_email ) ?>" required />
                 <button type="button" class="button notify-submit-btn">Notify Me</button>
             </div>
-            <p class="notice bisn-notice-message"></p>
+            <p class="notice bisn-notice-message" aria-live="polite"></p>
         </div>
         <?php
         $this->enqueue_scripts();

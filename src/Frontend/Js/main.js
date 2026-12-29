@@ -8,11 +8,14 @@ document.addEventListener('click', async (event) => {
 
     const notice = customFormWrapper.querySelector(".bisn-notice-message");
     const email = customFormWrapper.querySelector('.subscriber_email');
-    const botDetection =  customFormWrapper.querySelector(".website_url").value.trim();
+    const botDetection = customFormWrapper.querySelector(".website_url").value.trim();
     const subs_email = email.value.trim();
 
+    // Check Email
     if (false === email.checkValidity()) {
         notice.textContent = "Please enter a valid email address";
+        notice.classList.remove('success');
+        notice.classList.add('error');
         submitBtn.removeAttribute('disabled');
         return;
     }
@@ -22,6 +25,8 @@ document.addEventListener('click', async (event) => {
 
     if (!subs_email || !id || !Number.isInteger(Number(id)) || Number(id) < 1) {
         notice.textContent = "Please fill up the details completely";
+        notice.classList.remove('success');
+        notice.classList.add('error');
         submitBtn.removeAttribute('disabled');
         return;
     }
@@ -30,6 +35,15 @@ document.addEventListener('click', async (event) => {
     if (response) {
         notice.textContent = response['message'];
         submitBtn.removeAttribute('disabled');
+
+        // Change color for message.
+        if (response.status === 'fail') {
+            notice.classList.remove('success');
+            notice.classList.add('error');
+        } else {
+            notice.classList.remove('error');
+            notice.classList.add('success');
+        }
     }
 
     return;
