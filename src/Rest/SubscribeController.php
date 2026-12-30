@@ -89,7 +89,6 @@ class SubscribeController {
             "message" => "You've subscribed, Thank you so much, we'll email you first when product will restock!"
         ), 200 );
     }
-
     public function check_product_exist( int $id ) {
         if ( ! function_exists( 'wc_get_product' ) ) {
             return;
@@ -138,5 +137,31 @@ class SubscribeController {
         }
 
         return true;
+    }
+
+    // Get Subscribers.
+    public function get_all_subscribers() {
+        $subcription_table = new SubscriptionsTable();
+
+        $subcribers_data = $subcription_table->get_subscribers();
+        $result = [];
+        foreach ( $subcribers_data as $subscriber ) {
+
+            // If Product is not available!!!
+            $product = wc_get_product( $subscriber['product_id'] );
+            if ( false === $product ) {
+                continue;
+            }
+
+            $name = $product->get_name();
+            $result[] = [
+                'id' => (int) $subscriber['product_id'],
+                'product_name' => $name,
+                'waiting' => (int) $subscriber['waiting'],
+                'failed' => (int) $subscriber['failed'],
+            ];
+        }
+
+        return $result;
     }
 }

@@ -186,4 +186,25 @@ class SubscriptionsTable {
             )
         );
     }
+
+    // GET SUBSCRIBERS
+    public function get_subscribers() {
+        global $wpdb;
+
+        $table_name = $this->table_name();
+        
+        $subscribers = $wpdb->get_results(
+            $wpdb->prepare(
+                "SELECT product_id, 
+                SUM(status = 'waiting') AS waiting, 
+                SUM(status = 'fail') AS failed 
+                FROM %i WHERE status = 'waiting' OR status = 'fail' 
+                GROUP BY product_id
+                ORDER BY waiting DESC",
+                $table_name
+            ), ARRAY_A
+        );
+
+        return $subscribers;
+    }
 }
