@@ -140,16 +140,29 @@ class SubscribeController {
     }
 
     // Get Subscribers.
-    public function get_all_subscribers() {
+    public function get_all_subscribers( \WP_REST_Request $request ) {
         $subcription_table = new SubscriptionsTable();
 
-        $subcribers_data = $subcription_table->get_subscribers();
+        $per_page = $request->get_param( 'per_page' ) ?? 20;
+        $page = $request->get_param( 'page' ) ?? 1;
+        $offset = ( $page - 1 ) * $per_page;
+
+
+        $subcribers_data = $subcription_table->get_subscribers( $offset, $per_page );
         $result = [];
-        foreach ( $subcribers_data as $subscriber ) {
+
+        foreach ( $subcribers_data['data'] as $subscriber ) {
 
             // If Product is not available!!!
             $product = wc_get_product( $subscriber['product_id'] );
             if ( false === $product ) {
+                $result[] = [
+                    'id' => (int) $subscriber['product_id'],
+                    'product_name' => 'Deleted Product!',
+                    'waiting' => (int) $subscriber['waiting'],
+                    'failed' => (int) $subscriber['failed'],
+                ];
+
                 continue;
             }
 
@@ -162,6 +175,14 @@ class SubscribeController {
             ];
         }
 
-        return $result;
+        return new \WP_REST_Response(
+            array(
+                'code' => 'subscribers',
+                'message' => 'All Subscribers fetched successfully',
+                'data' => $result,
+                'status' => 'success',
+                'total_products' => $subcribers_data['products'],
+                'total_pages' => $subcribers_data['pages']
+            ), 200 );
     }
 }

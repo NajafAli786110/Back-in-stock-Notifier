@@ -157,7 +157,7 @@ class SubscriptionsTable {
     }
 
     public function get_all_data_from_token( string $token ) {
-        if( '' === $token || 32 !== strlen( $token ) ) {
+        if ( '' === $token || 32 !== strlen( $token ) ) {
             return;
         }
 
@@ -188,23 +188,42 @@ class SubscriptionsTable {
     }
 
     // GET SUBSCRIBERS
-    public function get_subscribers() {
+    public function get_subscribers( int $offset = 0, int $per_page = 20 ) {
         global $wpdb;
 
         $table_name = $this->table_name();
-        
+
         $subscribers = $wpdb->get_results(
             $wpdb->prepare(
                 "SELECT product_id, 
                 SUM(status = 'waiting') AS waiting, 
-                SUM(status = 'fail') AS failed 
-                FROM %i WHERE status = 'waiting' OR status = 'fail' 
+                SUM(status = 'fail') AS failed
+                FROM %i WHERE status IN ('waiting', 'fail') 
                 GROUP BY product_id
-                ORDER BY waiting DESC",
-                $table_name
+                ORDER BY waiting DESC, product_id ASC
+                LIMIT %d
+                OFFSET %d
+                ",
+                $table_name,
+                $per_page,
+                $offset
             ), ARRAY_A
         );
 
-        return $subscribers;
+        $total_products = (int) $wpdb->get_var(
+            $wpdb->prepare(
+                "SELECT COUNT(DISTINCT product_id) 
+                FROM %i WHERE status IN ('waiting', 'fail')",
+                $table_name
+            )
+        );
+
+        $total_pages = max(1, ceil( $total_products / $per_page ));
+
+        return array(
+            'products' => $total_products,
+            'pages' => $total_pages,
+            'data' => $subscribers
+        );
     }
 }
