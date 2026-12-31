@@ -1,0 +1,57 @@
+.bisn-pagination {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-top: 20px;
+    padding: 12px 0;
+}
+
+.bisn-per-page {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-right: auto;
+}
+
+.bisn-per-page label {
+    color: #50575e;
+    font-size: 13px;
+}
+
+.bisn-per-page-select {
+    min-width: 65px;
+    padding: 6px 28px 6px 10px;
+    border: 1px solid #c3c4c7;
+    border-radius: 4px;
+    background-color: #fff;
+    color: #1d2327;
+    font-size: 13px;
+}
+
+.bisn-page-btn {
+    padding: 7px 16px;
+    border: 1px solid #c3c4c7;
+    border-radius: 4px;
+    background: #fff;
+    color: #2271b1;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.bisn-page-btn:hover:not(:disabled) {
+    background: #f0f6fc;
+    border-color: #2271b1;
+}
+
+.bisn-page-btn:disabled {
+    background: #f6f7f7;
+    color: #a7aaad;
+    cursor: not-allowed;
+}
+
+.bisn-page-info {
+    color: #50575e;
+    font-size: 13px;
+    font-weight: 500;
+}

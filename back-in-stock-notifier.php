@@ -42,6 +42,7 @@ require_once __DIR__ . '/vendor/autoload.php';
 define( 'BISN_MAIN_FILE', __FILE__ );
 define( 'BISN_DB_VERSION', '0.1.1' );
 
+use EngineWP\BackInStockNotifier\Admin\AdminPage;
 use EngineWP\BackInStockNotifier\Database\SubscriptionsTable;
 use EngineWP\BackInStockNotifier\Rest\RegisterRoutes;
 use EngineWP\BackInStockNotifier\Woo\StockWatcher;
@@ -85,3 +86,7 @@ add_action( 'bisn_product_restock', array( $notify_worker, 'notify' ) );
 // Showing Unsubscribe page.
 $unsubscribe = new Unsubscribe();
 add_action( "template_redirect", array( $unsubscribe, 'unsubscribed' ) );
+
+// Register Page in Woocommerce menu.
+$admin_page = new AdminPage();
+add_action( "admin_menu", array( $admin_page, 'register_page' ) );

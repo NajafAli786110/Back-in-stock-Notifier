@@ -1,0 +1,19 @@
+{
+  "name": "back-in-stock-notifier",
+  "version": "1.0.0",
+  "main": "index.js",
+  "directories": {
+    "doc": "docs"
+  },
+  "scripts": {
+    "build": "wp-scripts build src/Block/main.js",
+    "start": "wp-scripts start src/Block/main.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "description": "",
+  "devDependencies": {
+    "@wordpress/scripts": "^35.0.0"
+  }
+}
